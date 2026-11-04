@@ -1,0 +1,14 @@
+# Node dependencies
+node_modules/
+dist/
+build/
+
+# Environment files
+.env
+
+# Uploads
+uploads/invoices/*.pdf
+
+# OS files
+.DS_Store
+Thumbs.db
