@@ -15,7 +15,7 @@ export default function ChatWindow({ roomId, currentRole = 'therapist', currentU
 
   useEffect(() => {
     // Connect to /chat namespace
-    const socket = io('http://localhost:5000/chat', {
+    const socket = io('/chat', {
       transports: ['websocket', 'polling'],
     });
     socketRef.current = socket;

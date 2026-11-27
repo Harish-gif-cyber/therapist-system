@@ -220,7 +220,11 @@ const connectDB = async () => {
     console.warn(`[MongoDB Notice] ${error.message}. Initializing MongoMemoryServer...`);
     try {
       const { MongoMemoryServer } = require('mongodb-memory-server');
-      const mongod = await MongoMemoryServer.create();
+      const mongod = await MongoMemoryServer.create({
+        instance: {
+          startupTimeout: 60000,
+        },
+      });
       const uri = mongod.getUri();
       await mongoose.connect(uri);
       console.log(`[MongoDB] Connected to In-Memory MongoDB at: ${uri}`);

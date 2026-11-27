@@ -1,0 +1,9 @@
+{
+  "name": "unfazed-monorepo",
+  "version": "1.0.0",
+  "description": "Unfazed SaaS Platform Monorepo",
+  "scripts": {
+    "start": "start.bat",
+    "seed": "cd unfazed-backend && npm run seed"
+  }
+}

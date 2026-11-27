@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 const errorHandler = require('./middleware/errorHandler');
 
 // Route imports
@@ -26,6 +27,20 @@ app.use(express.urlencoded({ extended: true }));
 // Static directory for generated invoices and file uploads
 app.use('/invoices', express.static(path.join(__dirname, '../uploads/invoices')));
 
+// Serve Frontend Static Assets if available in backend public directory or sibling dist
+const publicPath = path.join(__dirname, '../public');
+const siblingDistPath = path.join(__dirname, '../../unfazed-frontend/dist');
+const staticDir = fs.existsSync(publicPath) && fs.existsSync(path.join(publicPath, 'index.html'))
+  ? publicPath
+  : fs.existsSync(siblingDistPath) && fs.existsSync(path.join(siblingDistPath, 'index.html'))
+  ? siblingDistPath
+  : null;
+
+if (staticDir) {
+  console.log(`[Frontend] Serving static frontend from: ${staticDir}`);
+  app.use(express.static(staticDir));
+}
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({
@@ -44,6 +59,27 @@ app.use('/api/scheduling', schedulingRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/notes', noteRoutes);
 app.use('/api/analytics', analyticsRoutes);
+
+// If static frontend is available, route all non-API requests to index.html (SPA client-side routing)
+if (staticDir) {
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/invoices')) {
+      return next();
+    }
+    res.sendFile(path.join(staticDir, 'index.html'));
+  });
+} else {
+  // Helpful friendly message instead of "Cannot GET /"
+  app.get('/', (req, res) => {
+    res.json({
+      status: 'online',
+      message: 'Unfazed Backend API is live and operational.',
+      healthCheck: '/api/health',
+      samplePublicDoctorProfile: '/api/therapists/public/dr-sharma',
+      instructions: 'Please visit your deployed Frontend Static Site URL to view the UI.',
+    });
+  });
+}
 
 // 404 Handler for undefined API routes
 app.use('/api/*', (req, res) => {
